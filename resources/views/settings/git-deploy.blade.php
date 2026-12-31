@@ -233,57 +233,63 @@
 </div>
 
 <!-- Password Confirmation Modal -->
-<div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-    <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl space-y-4">
-        <h3 id="authModalTitle" class="text-lg font-bold text-gray-900">Confirm Action</h3>
-        <p id="authModalDesc" class="text-sm text-gray-600"></p>
-        <div>
-            <label for="authModalPassword" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Account Password</label>
-            <input type="password" id="authModalPassword" placeholder="Enter your password" class="block w-full rounded-lg border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500">
-            <p id="authModalError" class="hidden mt-1 text-xs text-red-600"></p>
-        </div>
-        <div class="flex justify-end gap-2">
-            <button type="button" onclick="closeAuthModal()" class="px-4 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-            <button type="button" onclick="submitAuthAndRun()" class="px-4 py-2 text-sm font-semibold text-white bg-orange-600 rounded-lg hover:bg-orange-700">Confirm &amp; Execute</button>
+<div id="authModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" data-modal>
+    <div class="flex min-h-full items-center justify-center">
+        <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl space-y-4" data-modal-panel>
+            <h3 id="authModalTitle" class="text-lg font-bold text-gray-900">Confirm Action</h3>
+            <p id="authModalDesc" class="text-sm text-gray-600"></p>
+            <div>
+                <label for="authModalPassword" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Account Password</label>
+                <input type="password" id="authModalPassword" placeholder="Enter your password" class="block w-full rounded-lg border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500">
+                <p id="authModalError" class="hidden mt-1 text-xs text-red-600"></p>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeAuthModal()" class="px-4 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                <button type="button" onclick="submitAuthAndRun()" class="px-4 py-2 text-sm font-semibold text-white bg-orange-600 rounded-lg hover:bg-orange-700">Confirm &amp; Execute</button>
+            </div>
         </div>
     </div>
 </div>
 
 <!-- Connect Repo Modal -->
-<div id="connectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-    <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl space-y-4">
-        <h3 class="text-lg font-bold text-gray-900">Connect Git Repository</h3>
-        <div class="space-y-3">
-            <div>
-                <label for="connectRemoteUrl" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Repository URL (SSH or HTTPS)</label>
-                <input type="text" id="connectRemoteUrl" placeholder="git@github.com:org/repo.git" class="block w-full rounded-lg border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500">
+<div id="connectModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="connectModalTitle" data-modal>
+    <div class="flex min-h-full items-center justify-center">
+        <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl space-y-4" data-modal-panel>
+            <h3 id="connectModalTitle" class="text-lg font-bold text-gray-900">Connect Git Repository</h3>
+            <div class="space-y-3">
+                <div>
+                    <label for="connectRemoteUrl" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Repository URL (SSH or HTTPS)</label>
+                    <input type="text" id="connectRemoteUrl" placeholder="git@github.com:org/repo.git" class="block w-full rounded-lg border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500">
+                </div>
+                <div>
+                    <label for="connectDefaultBranch" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Default Branch</label>
+                    <input type="text" id="connectDefaultBranch" value="{{ config('git_deploy.webhook_branch', 'main') }}" class="block w-full rounded-lg border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500">
+                </div>
+                <div>
+                    <label for="connectGithubToken" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">GitHub Token (optional, HTTPS only)</label>
+                    <input type="password" id="connectGithubToken" placeholder="Leave blank for SSH deploy key" class="block w-full rounded-lg border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500">
+                </div>
             </div>
-            <div>
-                <label for="connectDefaultBranch" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Default Branch</label>
-                <input type="text" id="connectDefaultBranch" value="{{ config('git_deploy.webhook_branch', 'main') }}" class="block w-full rounded-lg border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('connectModal')" class="px-4 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg">Cancel</button>
+                <button type="button" onclick="requestProtectedAction('Connect Git Repository', 'This updates your repository remote origin.', runConnectRepo)" class="px-4 py-2 text-sm font-semibold text-white bg-orange-600 rounded-lg hover:bg-orange-700">Save Remote</button>
             </div>
-            <div>
-                <label for="connectGithubToken" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">GitHub Token (optional, HTTPS only)</label>
-                <input type="password" id="connectGithubToken" placeholder="Leave blank for SSH deploy key" class="block w-full rounded-lg border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500">
-            </div>
-        </div>
-        <div class="flex justify-end gap-2">
-            <button type="button" onclick="document.getElementById('connectModal').classList.add('hidden')" class="px-4 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg">Cancel</button>
-            <button type="button" onclick="requestProtectedAction('Connect Git Repository', 'This updates your repository remote origin.', runConnectRepo)" class="px-4 py-2 text-sm font-semibold text-white bg-orange-600 rounded-lg hover:bg-orange-700">Save Remote</button>
         </div>
     </div>
 </div>
 
 <!-- SSH Deploy Key Modal -->
-<div id="deployKeyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-    <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl space-y-4">
-        <h3 class="text-lg font-bold text-gray-900">SSH Deploy Key</h3>
-        <textarea id="deployKeyPublic" readonly rows="4" class="block w-full rounded-lg border-gray-300 bg-gray-50 font-mono text-xs">{{ $deployKey['public_key'] ?? '' }}</textarea>
-        <div class="flex justify-between gap-2">
-            <button type="button" onclick="copyText(document.getElementById('deployKeyPublic').value)" class="px-4 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Copy Public Key</button>
-            <div class="flex gap-2">
-                <button type="button" onclick="document.getElementById('deployKeyModal').classList.add('hidden')" class="px-4 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg">Close</button>
-                <button type="button" onclick="requestProtectedAction('Generate SSH Deploy Key', 'This generates a new Ed25519 SSH deploy key for GitHub.', runGenerateKey)" class="px-4 py-2 text-sm font-semibold text-white bg-orange-600 rounded-lg hover:bg-orange-700">Generate Key</button>
+<div id="deployKeyModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="deployKeyModalTitle" data-modal>
+    <div class="flex min-h-full items-center justify-center">
+        <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl space-y-4" data-modal-panel>
+            <h3 id="deployKeyModalTitle" class="text-lg font-bold text-gray-900">SSH Deploy Key</h3>
+            <textarea id="deployKeyPublic" readonly rows="4" class="block w-full rounded-lg border-gray-300 bg-gray-50 font-mono text-xs">{{ $deployKey['public_key'] ?? '' }}</textarea>
+            <div class="flex justify-between gap-2">
+                <button type="button" onclick="copyText(document.getElementById('deployKeyPublic').value)" class="px-4 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Copy Public Key</button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeModal('deployKeyModal')" class="px-4 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg">Close</button>
+                    <button type="button" onclick="requestProtectedAction('Generate SSH Deploy Key', 'This generates a new Ed25519 SSH deploy key for GitHub.', runGenerateKey)" class="px-4 py-2 text-sm font-semibold text-white bg-orange-600 rounded-lg hover:bg-orange-700">Generate Key</button>
+                </div>
             </div>
         </div>
     </div>
@@ -331,22 +337,34 @@
         navigator.clipboard?.writeText(text).then(() => showNotice('success', 'Copied to clipboard.'));
     }
 
+    function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+    }
+
     function openConnectModal() {
-        document.getElementById('connectModal').classList.remove('hidden');
+        openModal('connectModal');
     }
 
     function openDeployKeyModal() {
-        document.getElementById('deployKeyModal').classList.remove('hidden');
+        openModal('deployKeyModal');
     }
 
     function closeAuthModal() {
-        document.getElementById('authModal').classList.add('hidden');
+        closeModal('authModal');
         pendingDeployCallback = null;
     }
 
     function requestProtectedAction(title, desc, callback) {
-        document.getElementById('connectModal').classList.add('hidden');
-        document.getElementById('deployKeyModal').classList.add('hidden');
+        closeModal('connectModal');
+        closeModal('deployKeyModal');
         if (!authRequired) {
             if (confirm(desc)) callback();
             return;
@@ -356,8 +374,33 @@
         document.getElementById('authModalDesc').textContent = desc;
         document.getElementById('authModalPassword').value = '';
         document.getElementById('authModalError').classList.add('hidden');
-        document.getElementById('authModal').classList.remove('hidden');
+        openModal('authModal');
     }
+
+    document.querySelectorAll('[data-modal]').forEach((modal) => {
+        modal.addEventListener('click', (event) => {
+            if (!event.target.closest('[data-modal-panel]')) {
+                if (modal.id === 'authModal') {
+                    closeAuthModal();
+                } else {
+                    closeModal(modal.id);
+                }
+            }
+        });
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        document.querySelectorAll('[data-modal]').forEach((modal) => {
+            if (!modal.classList.contains('hidden')) {
+                if (modal.id === 'authModal') {
+                    closeAuthModal();
+                } else {
+                    closeModal(modal.id);
+                }
+            }
+        });
+    });
 
     async function apiJson(url, method = 'GET', body = null) {
         const options = {
