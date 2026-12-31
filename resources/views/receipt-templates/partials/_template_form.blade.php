@@ -327,8 +327,9 @@
     const a4MinWidth = {{ \App\Modules\Sales\Models\ReceiptTemplate::A4_MIN_WIDTH_MM }};
     const a5MinWidth = {{ \App\Modules\Sales\Models\ReceiptTemplate::A5_MIN_WIDTH_MM }};
     const cornerAccentSeed = @json($cornerAccentSeed);
+    const defaultThermalLayout = @json(\App\Modules\Sales\Models\ReceiptTemplate::LAYOUT_THERMAL);
     let activeFieldId = 'body_template';
-
+@verbatim
     function setActiveField(fieldId) {
         activeFieldId = fieldId;
         const label = document.getElementById('activeTargetLabel');
@@ -597,10 +598,11 @@
     document.addEventListener('DOMContentLoaded', function() {
         const hasContent = (document.getElementById('header_template')?.value.trim() !== '' || document.getElementById('body_template')?.value.trim() !== '');
         if (!isEditMode && !hasContent) {
-            applyTemplatePreset('{{ \App\Modules\Sales\Models\ReceiptTemplate::LAYOUT_THERMAL }}');
+            applyTemplatePreset(defaultThermalLayout);
         } else {
             updatePreview();
         }
         window.addEventListener('resize', updatePreview);
     });
+@endverbatim
 </script>
