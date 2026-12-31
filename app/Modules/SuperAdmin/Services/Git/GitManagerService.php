@@ -1955,6 +1955,14 @@ class GitManagerService
 
         $deployKeyPath = $this->getDeployKeyPrivatePath();
         if ($deployKeyPath && file_exists($deployKeyPath)) {
+            if (DIRECTORY_SEPARATOR !== '\\') {
+                clearstatcache(true, $deployKeyPath);
+                $perms = @fileperms($deployKeyPath);
+                if ($perms !== false && ($perms & 0777) !== 0600) {
+                    @chmod(dirname($deployKeyPath), 0700);
+                    @chmod($deployKeyPath, 0600);
+                }
+            }
             $normalizedKeyPath = str_replace('\\', '/', $deployKeyPath);
             $defaultEnv['GIT_SSH_COMMAND'] = 'ssh -i "'.$normalizedKeyPath.'" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new';
         }
