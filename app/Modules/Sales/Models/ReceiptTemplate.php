@@ -314,6 +314,11 @@ class ReceiptTemplate extends Model
      */
     public static function getDefault(): ?self
     {
+        $instance = new static;
+        if (! $instance->getConnection()->getSchemaBuilder()->hasTable($instance->getTable())) {
+            return null;
+        }
+
         return static::where('is_default', true)
             ->where('is_active', true)
             ->first() ?? static::where('is_active', true)->first();
