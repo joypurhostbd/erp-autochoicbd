@@ -33,12 +33,10 @@ Desktop.ini
 
 # Tests & Testing Artifacts
 .env.testing
-/tests/
 *.sqlite
 *.sqlite-journal
 
 # Server & Repository Metadata
-/.github/
 .htaccess
 .env.*
 !.env.example
