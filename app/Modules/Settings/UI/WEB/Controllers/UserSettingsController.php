@@ -38,8 +38,11 @@ class UserSettingsController extends Controller
             'store_brand' => Setting::getValue('store_brand', ''),
             'store_address' => Setting::getValue('store_address', ''),
             'store_phone' => Setting::getValue('store_phone', ''),
+            Setting::KEY_STORE_WHATSAPP => Setting::getValue(Setting::KEY_STORE_WHATSAPP, ''),
             'store_email' => Setting::getValue('store_email', ''),
             'store_website' => Setting::getValue('store_website', ''),
+            Setting::KEY_STORE_FACEBOOK => Setting::getValue(Setting::KEY_STORE_FACEBOOK, ''),
+            Setting::KEY_STORE_FOOTER_TAGLINE => Setting::getValue(Setting::KEY_STORE_FOOTER_TAGLINE, ''),
             'store_logo_path' => Setting::getValue('store_logo_path', ''),
             'store_favicon_path' => Setting::getValue('store_favicon_path', ''),
             'store_watermark_path' => Setting::getValue('store_watermark_path', ''),
@@ -181,8 +184,11 @@ class UserSettingsController extends Controller
             'store_brand' => 'nullable|string|max:255',
             'store_address' => 'nullable|string|max:500',
             'store_phone' => 'nullable|string|max:50',
+            Setting::KEY_STORE_WHATSAPP => 'nullable|string|max:50',
             'store_email' => 'nullable|email|max:255',
             'store_website' => 'nullable|string|max:255',
+            Setting::KEY_STORE_FACEBOOK => 'nullable|string|max:255',
+            Setting::KEY_STORE_FOOTER_TAGLINE => 'nullable|string|max:500',
             'store_logo' => 'nullable|image|mimes:jpeg,png,gif,webp|max:2048',
             'store_favicon' => 'nullable|image|mimes:png,ico|max:1024',
             'store_watermark' => 'nullable|image|mimes:jpeg,png,webp|max:2048',
@@ -195,7 +201,17 @@ class UserSettingsController extends Controller
             'store_watermark' => 'invoice watermark logo',
         ]);
 
-        foreach (['store_name', 'store_brand', 'store_address', 'store_phone', 'store_email', 'store_website'] as $key) {
+        foreach ([
+            'store_name',
+            'store_brand',
+            'store_address',
+            'store_phone',
+            Setting::KEY_STORE_WHATSAPP,
+            'store_email',
+            'store_website',
+            Setting::KEY_STORE_FACEBOOK,
+            Setting::KEY_STORE_FOOTER_TAGLINE,
+        ] as $key) {
             Setting::setValue($key, $validated[$key] ?? '', 'string', 'store', 'Store profile');
         }
 

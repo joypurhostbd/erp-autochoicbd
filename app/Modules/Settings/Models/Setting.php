@@ -13,6 +13,12 @@ class Setting extends Model
 
     public const string KEY_SALES_ORDER_SHOW_PROFIT_MARGIN = 'sales_order_show_profit_margin';
 
+    public const string KEY_STORE_WHATSAPP = 'store_whatsapp';
+
+    public const string KEY_STORE_FACEBOOK = 'store_facebook';
+
+    public const string KEY_STORE_FOOTER_TAGLINE = 'store_footer_tagline';
+
     protected $fillable = [
         'tenant_id',
         'key',
@@ -41,12 +47,31 @@ class Setting extends Model
     protected static array $isPreloaded = [];
 
     /**
+     * Boot model lifecycle hooks to keep runtime cache coherent.
+     */
+    protected static function booted(): void
+    {
+        static::saved(function (self $setting): void {
+            unset(static::$runtimeCache[(string) ($setting->tenant_id ?? '')], static::$isPreloaded[(string) ($setting->tenant_id ?? '')]);
+        });
+
+        static::deleted(function (self $setting): void {
+            unset(static::$runtimeCache[(string) ($setting->tenant_id ?? '')], static::$isPreloaded[(string) ($setting->tenant_id ?? '')]);
+        });
+    }
+
+    /**
      * Get setting value by key.
      */
     public static function getValue(string $key, $default = null)
     {
         try {
-            $tenantKey = (string) (tenant('id') ?? 'global');
+            $resolvedTenantId = static::resolveCurrentTenantId();
+            if ($resolvedTenantId === null && ! config('tenancy.standalone_mode', false)) {
+                return $default;
+            }
+
+            $tenantKey = (string) ($resolvedTenantId ?? 'standalone');
 
             if (! isset(static::$isPreloaded[$tenantKey])) {
                 static::$isPreloaded[$tenantKey] = true;
@@ -65,7 +90,7 @@ class Setting extends Model
             }
 
             return static::$runtimeCache[$tenantKey][$key] ?? $default;
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return $default;
         }
     }

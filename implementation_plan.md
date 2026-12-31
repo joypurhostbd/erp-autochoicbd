@@ -1,42 +1,101 @@
-# Implementation Plan: Settings-Controlled Role-Restricted Live Profit (%) on Sales Orders
+# Implementation Plan: Dynamic Classic Cash Memo (A4) Receipt Template
 
 ## 1. Objective
-- **User request:** Show live **Profit (%)** on `http://acb.maccpro.com.test/sales-orders/create` (and `edit`, same view), controlled via a toggle on `http://acb.maccpro.com.test/settings`.
-- **User-confirmed decisions (2026-12-30):**
-  1. **Option 1:** Read-only live display (per-line `Profit (%)` column + Order `Est. Profit (%)` row in Financial Summary).
-  2. **Role restriction:** Even when the `/settings` toggle is ON, **ONLY Super Admin, Admin (`admin`), and Manager (`manager`)** roles can view profit margins (`$user->canViewSalesProfitMargin()`).
-  3. **No DB migration:** Reuse existing dynamic `settings` key-value table and existing `sales_order_items` (`unit_cost`, `unit_price`, `discount_rate`, `discount_amount`).
-- **Constraints:** Zero duplicate code, zero hardcoding, strict Laravel Modular Monolith boundaries (`Sales` depends on `App\Ship` + `resources/views/partials/`, never `Purchase`), preserve 100% of existing Purchase & Sales functionality, and run EGM plugin audit.
+- **User request:** Create a new Receipt Template at `http://acb.maccpro.com.test/receipt-templates` matching the uploaded **Auto Choice BD** Cash Memo / Invoice Pad design, engineered with Senior Laravel Modular Monolith architecture, zero duplicate code, zero hardcoding, SOLID principles, and incremental changes without breaking existing functionality.
+- **Confirmed User Decisions:**
+  1. **Default paper size:** A4 Portrait (`210mm` width), editable anytime in template settings (`58mm`, `80mm`, `148mm` A5, `210mm` A4).
+  2. **Default activation & print integration:** Create the new template, mark it as **Default**, and automatically apply it on Sales Order **Print Receipt** (`sales-orders.receipt`) and **Download Invoice PDF** (`sales-orders.invoice`) — while keeping the existing `Default Receipt` (`80mm` thermal) and legacy Enterprise ERP A4 layout 100% intact and switchable anytime.
+  3. **Dynamic Store Profile population:** Add the missing store contact fields (`WhatsApp`, `Facebook`, `Footer Tagline`) to `/settings` (Store Branding & Contact) and save the Auto Choice BD business details dynamically into the tenant `settings` DB table (zero hardcoding in source code).
 
 ## 2. Repository Findings
-- `UserSettingsController` and `resources/views/settings/index.blade.php` manage tenant-scoped boolean toggles via `App\Modules\Settings\Models\Setting`.
-- `Role` slugs seeded in `PermissionSeeder`: `admin` and `manager` (plus `User::isSuperAdmin()`).
-- `SalesOrderController@create` and `SalesOrderController@edit` both render `resources/views/sales-orders/create.blade.php`.
-- `app/Ship/Services/` and `resources/views/partials/` are the established shared cross-module layers.
-- Prior Purchase Order bidirectional Profit (%) ↔ Selling Price implementation (with 4-table tenant migration) is already complete and verified (`41/41` PHP/PG checks, `13/13` JS checks).
+- **Application/framework versions:** Laravel `12.78.0`, PHP `8.5.14` (`herd php`), PostgreSQL `18.4` (`autochoice`, Dedicated Standalone Mode for tenant `autochoicebd`), `stancl/tenancy ^3.9`, `barryvdh/laravel-dompdf ^3.1`.
+- **Relevant architecture:**
+  - `Settings`: `Setting`, `UserSettingsController`, `resources/views/settings/index.blade.php`.
+  - `Sales`: `ReceiptTemplate`, `ReceiptTemplatePresetRegistry` (new), `ReceiptService`, `InvoiceSnapshotService`.
+  - `Purchase`: `StoreReceiptTemplateRequest`, `UpdateReceiptTemplateRequest`, WEB/API `ReceiptTemplateController`, WEB `ReceiptController`.
+  - Views: `resources/views/receipt-templates/{index,create,edit,show}.blade.php` + `partials/_template_form.blade.php` (new).
+- **Existing instructions:** `.ai/rules/index.md`, `.ai/rules/modules.md`, `.ai/rules/migrations.md`, `.ai/rules/accounting.md`.
+- **Working-tree state:** Branch `main` at commit `594eb91` (tracked files clean; pre-existing untracked files untouched).
 
 ## 3. Scope
 ### In scope
-1. Extract pure `bcmath` calculator & constants into `app/Ship/Services/ProfitMarginCalculator.php`; extend it from `PurchasePricingCalculator` (100% backward-compatible).
-2. Add named constants on `Role` (`SLUG_ADMIN`, `SLUG_MANAGER`, `MANAGEMENT_SLUGS`) and `User::canViewSalesProfitMargin()`.
-3. Add `Setting::KEY_SALES_ORDER_SHOW_PROFIT_MARGIN`, wire into `UserSettingsController` and `resources/views/settings/index.blade.php` (default `false`).
-4. Extract shared `resources/views/partials/_pricing_margin_engine.blade.php` (`window.PricingMarginEngine`, aliased to `window.PurchasePricingEngine`), adding read-only Sales profit helpers; make PO `_pricing_margin_script.blade.php` include it.
-5. Pass `$showProfitMargin` from `SalesOrderController@create` and `@edit` (gated by BOTH setting AND `$user->canViewSalesProfitMargin()`); fix variant cost resolution in `create()` `old('items')`.
-6. Update `resources/views/sales-orders/create.blade.php` with dynamic `colspan`, conditional `Profit (%)` column between `Disc (%)` and `Total`, in-place live cell updates (no focus loss), and conditional `#summaryProfitRow` in Financial Summary.
-7. Unit tests, full PHP/Blade/Node/PG verification (including PO regression suite), and EGM plugin audit (`egm-codebase-details` + `egm-design`).
+- Add `store_whatsapp`, `store_facebook`, `store_footer_tagline` constants, validation, persistence, and UI inputs in `/settings`.
+- Add layout/dimension constants, domain helpers, and standalone-safe default-switching hook to `ReceiptTemplate`.
+- Create `ReceiptTemplatePresetRegistry` as the single source of truth for presets (`thermal`, `cash_memo`), variable definitions, and live tenant preview data.
+- Extend `ReceiptService` with Cash Memo placeholders, DomPDF-safe SVG/watermark/dotted-grid rendering, and smart `forInvoice: true` dispatch preserving legacy `generateA4Invoice()`.
+- Fix `width` validation (`50..210mm`) and validate structured `settings` JSON across Web & API requests/controllers.
+- Unify `create.blade.php` and `edit.blade.php` via `partials/_template_form.blade.php`; upgrade `show.blade.php` and `index.blade.php`.
+- Provision `autochoicebd` tenant `settings` and `Classic Cash Memo (A4)` (`is_default: true`) dynamically in PostgreSQL.
 
 ### Out of scope
-- New DB migrations (`settings` and `sales_order_items` already support this).
-- Displaying profit margins on customer receipts/invoices or POS screens.
-- Editable profit % input on Sales Orders (user selected read-only Option 1).
-- Unrelated pre-existing issues outside this feature scope.
+- Rebuilding the POS inline JS receipt popup (`resources/views/pos/index.blade.php`).
+- Altering accounting ledgers, invoice snapshots, or sales order calculations.
+- Deleting or altering the existing `Default Receipt` (`80mm`) template record.
+- Installing new Composer/npm packages or bundling large custom font binaries.
 
-## 4. Approval
+## 4. Proposed Changes
+| Step | File/module | Proposed change | Reason | Risk |
+|---|---|---|---|---|
+| 1 | `app/Modules/Settings/Models/Setting.php` | Add `KEY_STORE_WHATSAPP`, `KEY_STORE_FACEBOOK`, `KEY_STORE_FOOTER_TAGLINE` | Zero magic strings | Low |
+| 2 | `app/Modules/Settings/UI/WEB/Controllers/UserSettingsController.php` & `resources/views/settings/index.blade.php` | Load, validate, save, and display WhatsApp, Facebook, Footer Tagline | Dynamic DB-backed store contact info | Low |
+| 3 | `app/Modules/Sales/Models/ReceiptTemplate.php` | Add layout/width constants, helpers, standalone-safe `saving` hook | Clean domain API & default switching | Low |
+| 4 | `app/Modules/Sales/Services/ReceiptTemplatePresetRegistry.php` [NEW] | Centralize `thermal` & `cash_memo` presets, variable catalog, and live preview data | Zero duplicate code & zero hardcoding | Low |
+| 5 | `app/Modules/Sales/Services/ReceiptService.php` | Add Cash Memo placeholders, corner SVG, dotted-grid watermark table, totals block, and `generateCustomInvoiceTemplate()` dispatch | Faithful Cash Memo print & PDF output without breaking legacy ERP A4 | Medium |
+| 6 | `StoreReceiptTemplateRequest`, `UpdateReceiptTemplateRequest`, Web/API `ReceiptTemplateController`, Web `ReceiptController` | Allow `width` `50..210`, validate structured `settings`, inject registry, match PDF paper size | A4 validation fix & safe JSON persistence | Low |
+| 7 | `resources/views/receipt-templates/partials/_template_form.blade.php` [NEW], `create`, `edit`, `show`, `index` | Unified template builder, Cash Memo styling controls, scaled A4 preview, layout/paper badges | Zero duplicate Blade/JS | Low |
+| 8 | Tenant DB (`settings` & `receipt_templates`) | Provision `autochoicebd` profile and `Classic Cash Memo (A4)` record | Ready-to-use default template | Low |
+
+## 5. Design and Compatibility
+- Table-based HTML + inline CSS + inline SVGs for reliable Chrome Print and DomPDF output.
+- DomPDF-safe watermark positioning without CSS `transform: translate`.
+- Backward compatibility: switching `Default Receipt` (`80mm`) back to default restores legacy ERP A4 invoice & 80mm thermal output seamlessly.
+- `InvoiceSnapshotService` continues working cleanly via `ReceiptService::generateReceipt(..., forInvoice: true, isPdf: true)`.
+
+## 6. Security and Data Integrity
+- All `/receipt-templates` routes remain gated by `permission:settings.manage`.
+- Dynamic text variables are HTML-escaped in `ReceiptService::prepareTemplateVariables()`.
+- Hex colors validated via `/^#([0-9a-fA-F]{6})$/`; `min_rows` bounded `0..30`.
+- Tenant isolation preserved via `HasTenantScope` and `resolveCurrentTenantId()`.
+- Financial totals reuse `SalesOrder` methods directly (zero duplicated math).
+
+## 7. Database and Operations
+- **Migration/backfill:** N/A (existing `receipt_templates.settings` JSON column and `settings` table used).
+- **Rollback:** Delete `classic-cash-memo-a4` template record and restore `default-receipt` as default.
+- **Production impact:** Local workspace only; no production actions.
+
+## 8. Implementation Sequence
+1. Persist approved plan.
+2. Update `Settings` module (`Setting`, `UserSettingsController`, `settings/index.blade.php`).
+3. Update `ReceiptTemplate` model and create `ReceiptTemplatePresetRegistry`.
+4. Upgrade `ReceiptService`.
+5. Update validation requests and Web/API controllers.
+6. Create `_template_form.blade.php` and update `create`, `edit`, `show`, `index`.
+7. Provision tenant DB settings and `Classic Cash Memo (A4)` template record.
+8. Verify (`herd php -l`, Blade compile, render/PDF/regression script, EGM audits).
+9. Update walkthrough and create local Conventional Commit.
+
+## 9. Verification Plan
+| Check | Command/procedure | Expected evidence | Required? |
+|---|---|---|---|
+| PHP syntax | `herd php -l` on changed PHP files | `No syntax errors detected` | Yes |
+| Blade compile | `herd php artisan view:clear` + compile check | Zero errors | Yes |
+| Render & PDF regression | `scratch/verify_cash_memo.php` via `herd php` | Cash Memo HTML complete (0 leftover `{{...}}`), valid `%PDF-`, legacy ERP A4 & thermal intact | Yes |
+| Validation check | FormRequest rules test via `herd php` | `width=210` passes, bad hex / `width=500` fails | Yes |
+| EGM audit | `egm-codebase-details` & `egm-design` | CLEAN / findings resolved | Yes |
+
+## 10. Acceptance Criteria
+- [ ] `Classic Cash Memo (A4)` appears at `/receipt-templates` marked **Default** & **Active** alongside preserved `Default Receipt` (`80mm`).
+- [ ] `/receipt-templates/{id}` and `/receipt-templates/{id}/edit` display a scaled live visual preview matching the uploaded memo layout.
+- [ ] Sales Order **Print Receipt** and **Download Invoice** render the dynamic Cash Memo layout with real order/store data.
+- [ ] Switching `Default Receipt` back to default restores legacy ERP A4 & 80mm thermal output.
+- [ ] Zero hardcoded store branding/contact strings in PHP, Blade, or JS source code.
+- [ ] Zero duplicate form/preset/preview code between `create.blade.php` and `edit.blade.php`.
+
+## 11. Risks, Blockers, and Open Questions
+- **DomPDF Bengali glyphs:** Built-in DomPDF fonts lack Bengali glyphs; browser print renders Bengali natively, while server-generated DomPDF PDF may require a Bengali TTF in `storage/fonts` as an optional follow-up.
+- **Dev tools:** `vendor/bin/phpunit` and `vendor/bin/pint` are not installed; verified via `herd php -l`, Blade compilation, integration script, and EGM audits.
+
+## 12. Approval
 - **Plan status:** Approved
-- **Approval evidence:** User message on 2026-12-30 ("1. Option 1, 2. yes, 3. yes, Approve incrementally... without hardcoding and use EGM plugin").
-
----
-
-## Follow-Up (2026-12-31): Remove `Est. Profit (%)` Row from Sales Order Financial Summary
-- **Status:** Approved
-- **Scope:** Remove `#summaryProfitRow` Blade block and `#summaryProfitValue` JS update from `resources/views/sales-orders/create.blade.php`; remove unused `SALES_SUMMARY_*_CLASS`, `calculateSalesOrderProfit()`, and `formatSalesOrderProfitSummary()` from `resources/views/partials/_pricing_margin_engine.blade.php`; update checkbox copy in `resources/views/settings/index.blade.php` to `live per-item profit margin`. Keep Products Table per-item `Profit (%)` column, Settings toggle, Admin/Manager guard, and Purchase Order bidirectional pricing 100% intact.
+- **Approved scope:** All steps above (dynamic store settings, ReceiptTemplate enhancements, ReceiptTemplatePresetRegistry, ReceiptService Cash Memo renderer, validation/controllers, unified Blade builder & preview views, tenant DB provisioning, verification, EGM audit, local commit)
+- **Approval evidence:** User approved incrementally on 2026-12-31 ("Approve incrementally but other function and other logic nosto jeno na hoy problem ti fix korte se dike lokho rakhte hobe and without hardcoding and use EGM plugin").

@@ -182,10 +182,10 @@
                 <p class="text-sm text-gray-500 mt-1">Store logo, address, and contact info</p>
             </div>
             <div class="p-6">
-                @if($errors->hasAny(['store_name', 'store_address', 'store_phone', 'store_email', 'store_website', 'store_logo', 'store_favicon', 'store_watermark']))
+                @if($errors->hasAny(['store_name', 'store_brand', 'store_address', 'store_phone', 'store_whatsapp', 'store_email', 'store_website', 'store_facebook', 'store_footer_tagline', 'store_logo', 'store_favicon', 'store_watermark']))
                     <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
                         <ul class="list-disc list-inside">
-                            @foreach(['store_name', 'store_address', 'store_phone', 'store_email', 'store_website', 'store_logo', 'store_favicon', 'store_watermark'] as $key)
+                            @foreach(['store_name', 'store_brand', 'store_address', 'store_phone', 'store_whatsapp', 'store_email', 'store_website', 'store_facebook', 'store_footer_tagline', 'store_logo', 'store_favicon', 'store_watermark'] as $key)
                                 @if($errors->has($key))
                                     <li>{{ $errors->first($key) }}</li>
                                 @endif
@@ -284,6 +284,23 @@
                                     <input type="text" name="store_website" id="store_website" value="{{ old('store_website', $storeProfile['store_website'] ?? '') }}" class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm @error('store_website') border-red-500 @enderror" placeholder="https://...">
                                     @error('store_website')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                                 </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="store_whatsapp" class="block text-sm font-medium text-gray-700 mb-1">WhatsApp</label>
+                                    <input type="text" name="store_whatsapp" id="store_whatsapp" value="{{ old('store_whatsapp', $storeProfile['store_whatsapp'] ?? '') }}" class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm @error('store_whatsapp') border-red-500 @enderror" placeholder="+880 ...">
+                                    @error('store_whatsapp')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                                </div>
+                                <div>
+                                    <label for="store_facebook" class="block text-sm font-medium text-gray-700 mb-1">Facebook Page</label>
+                                    <input type="text" name="store_facebook" id="store_facebook" value="{{ old('store_facebook', $storeProfile['store_facebook'] ?? '') }}" class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm @error('store_facebook') border-red-500 @enderror" placeholder="Page name or handle">
+                                    @error('store_facebook')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                                </div>
+                            </div>
+                            <div>
+                                <label for="store_footer_tagline" class="block text-sm font-medium text-gray-700 mb-1">Invoice / Receipt Footer Tagline</label>
+                                <input type="text" name="store_footer_tagline" id="store_footer_tagline" value="{{ old('store_footer_tagline', $storeProfile['store_footer_tagline'] ?? '') }}" class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm @error('store_footer_tagline') border-red-500 @enderror" placeholder="e.g. Wholesaler and retailer of...">
+                                @error('store_footer_tagline')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                             </div>
                         </div>
                     </div>
