@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Modules\Sales\Models\ReceiptTemplate;
+use App\Modules\Sales\Services\ReceiptTemplatePresetRegistry;
 use Illuminate\Database\Seeder;
 
 class ReceiptTemplateSeeder extends Seeder
@@ -64,5 +65,10 @@ class ReceiptTemplateSeeder extends Seeder
                 'is_default' => true,
                 'is_active' => true,
             ]);
+
+        app(ReceiptTemplatePresetRegistry::class)->ensureCashMemoTemplate(
+            function_exists('tenant') && tenant('id') ? (string) tenant('id') : null,
+            false
+        );
     }
 }

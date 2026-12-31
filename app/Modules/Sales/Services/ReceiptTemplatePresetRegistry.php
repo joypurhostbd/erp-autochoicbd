@@ -7,6 +7,7 @@ namespace App\Modules\Sales\Services;
 use App\Modules\Sales\Models\ReceiptTemplate;
 use App\Modules\Settings\Models\Setting;
 use App\Ship\Storage\Contracts\TenantStorageInterface;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class ReceiptTemplatePresetRegistry
 {
+    public const string CASH_MEMO_DEFAULT_SLUG = 'classic-cash-memo-a4';
     /**
      * Get all built-in template presets keyed by layout type.
      *
@@ -52,6 +54,60 @@ class ReceiptTemplatePresetRegistry
         $presets = $this->presets();
 
         return $presets[$key] ?? $presets[ReceiptTemplate::LAYOUT_THERMAL];
+    }
+
+    /**
+     * Idempotently ensure the default Classic Cash Memo (A4) template exists for the current tenant.
+     * Never overwrites or restores an existing (active or soft-deleted) template with the same slug.
+     */
+    public function ensureCashMemoTemplate(?string $tenantId = null, bool $makeDefault = false): ?ReceiptTemplate
+    {
+        $existing = ReceiptTemplate::withoutGlobalScopes()
+            ->withTrashed()
+            ->where('slug', self::CASH_MEMO_DEFAULT_SLUG)
+            ->first();
+
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        $resolvedTenantId = trim((string) ($tenantId ?? ''));
+        if ($resolvedTenantId === '' && function_exists('tenant')) {
+            $resolvedTenantId = trim((string) (tenant('id') ?? ''));
+        }
+        if ($resolvedTenantId === '') {
+            $resolvedTenantId = trim((string) (config('tenancy.standalone_tenant_id') ?? ''));
+        }
+        if ($resolvedTenantId === '') {
+            $fallbackTenant = DB::table('receipt_templates')->whereNotNull('tenant_id')->value('tenant_id')
+                ?? DB::table('users')->whereNotNull('tenant_id')->value('tenant_id');
+            $resolvedTenantId = trim((string) ($fallbackTenant ?? ''));
+        }
+
+        if ($resolvedTenantId === '') {
+            return null;
+        }
+
+        $preset = $this->getPreset(ReceiptTemplate::LAYOUT_CASH_MEMO);
+        $width = (int) $preset['width'];
+
+        return ReceiptTemplate::withoutGlobalScopes()->create([
+            'tenant_id' => $resolvedTenantId,
+            'name' => (string) $preset['name'],
+            'slug' => self::CASH_MEMO_DEFAULT_SLUG,
+            'header_template' => (string) $preset['header_template'],
+            'body_template' => (string) $preset['body_template'],
+            'footer_template' => (string) $preset['footer_template'],
+            'show_logo' => (bool) $preset['show_logo'],
+            'show_qr_code' => (bool) $preset['show_qr_code'],
+            'qr_code_type' => ReceiptTemplate::QR_TYPE_ORDER_NUMBER,
+            'width' => $width,
+            'font_family' => (string) $preset['font_family'],
+            'font_size' => (int) $preset['font_size'],
+            'settings' => ReceiptTemplate::normalizeSettings((array) $preset['settings'], $width, [], true),
+            'is_default' => $makeDefault,
+            'is_active' => true,
+        ]);
     }
 
     /**
