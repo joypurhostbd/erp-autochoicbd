@@ -521,6 +521,9 @@ class GitManagerService
         }
 
         $branch = $branch ? $this->sanitizeRefName($branch) : $this->getCurrentBranch();
+        if (in_array($branch, ['HEAD', 'unknown'], true)) {
+            $branch = $this->sanitizeRefName((string) config('git_deploy.webhook_branch', 'main')) ?: 'main';
+        }
         if ($branch === '') {
             return [
                 'success' => false,

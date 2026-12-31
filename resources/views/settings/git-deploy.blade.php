@@ -101,7 +101,7 @@
                 </div>
                 <div>
                     <label for="pullBranch" class="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1">Branch</label>
-                    <input type="text" id="pullBranch" value="{{ ($status['current_branch'] ?? 'main') !== 'unknown' ? ($status['current_branch'] ?? 'main') : config('git_deploy.webhook_branch', 'main') }}" class="block w-full rounded-lg border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500">
+                    <input type="text" id="pullBranch" value="{{ in_array($status['current_branch'] ?? '', ['', 'unknown', 'HEAD'], true) ? config('git_deploy.webhook_branch', 'main') : $status['current_branch'] }}" class="block w-full rounded-lg border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500">
                 </div>
             </div>
 
