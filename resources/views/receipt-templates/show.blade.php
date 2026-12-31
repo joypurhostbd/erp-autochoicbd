@@ -17,7 +17,7 @@
     $nativeHeightPx = $isFullPage ? (int) round($nativeWidthPx * 1.414) : 560;
     $safeFont = \App\Modules\Sales\Models\ReceiptTemplate::sanitizeFontFamily($template->font_family);
     $safeFontSize = max(8, min(24, (int) ($template->font_size ?: 12)));
-    $sheetPadding = $isFullPage ? '28px 34px' : '16px';
+    $sheetPadding = $isFullPage ? '18px 28px 22px 28px' : '16px';
     $srcdoc = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>'
         .'* { box-sizing: border-box; }'
         ."html, body { margin: 0; padding: 0; background: #fff; font-family: '{$safeFont}', 'Noto Sans Bengali', sans-serif; font-size: {$safeFontSize}px; color: #111827; line-height: 1.4; }"
@@ -61,8 +61,10 @@
                     <h2 class="text-base font-semibold text-gray-900">Rendered Visual Preview</h2>
                     <span class="text-xs text-gray-500">Sandboxed &middot; Live store profile</span>
                 </div>
-                <div id="showPreviewViewport" class="bg-slate-100 p-4 rounded-xl flex justify-center overflow-hidden" style="height: 620px;">
-                    <iframe id="showPreviewFrame" sandbox="" title="Receipt template visual preview" srcdoc="{{ $srcdoc }}" class="bg-white shadow-md border border-gray-200 origin-top" style="width: {{ $nativeWidthPx }}px; height: {{ $nativeHeightPx }}px;"></iframe>
+                <div id="showPreviewViewport" class="bg-slate-100 p-4 rounded-xl flex justify-center items-start overflow-hidden" style="min-height: 460px;">
+                    <div id="showPreviewScaleBox" class="relative overflow-hidden bg-white shadow-md border border-gray-200 flex-shrink-0" style="width: {{ $nativeWidthPx }}px; height: {{ $nativeHeightPx }}px;">
+                        <iframe id="showPreviewFrame" sandbox="" title="Receipt template visual preview" srcdoc="{{ $srcdoc }}" style="position: absolute; top: 0; left: 0; width: {{ $nativeWidthPx }}px; height: {{ $nativeHeightPx }}px; border: 0; transform-origin: top left;"></iframe>
+                    </div>
                 </div>
             </div>
         </div>
@@ -153,16 +155,21 @@
 <script>
     function fitShowPreview() {
         const viewport = document.getElementById('showPreviewViewport');
+        const scaleBox = document.getElementById('showPreviewScaleBox');
         const frame = document.getElementById('showPreviewFrame');
-        if (!viewport || !frame) {
+        if (!viewport || !scaleBox || !frame) {
             return;
         }
         const nativeWidth = {{ $nativeWidthPx }};
         const nativeHeight = {{ $nativeHeightPx }};
         const availableWidth = Math.max(240, viewport.clientWidth - 32);
         const scale = nativeWidth > availableWidth ? (availableWidth / nativeWidth) : 1;
-        frame.style.transform = `scale(${scale.toFixed(3)})`;
-        viewport.style.height = Math.max(460, Math.round(nativeHeight * scale) + 32) + 'px';
+        const scaledWidth = Math.round(nativeWidth * scale);
+        const scaledHeight = Math.round(nativeHeight * scale);
+        frame.style.transform = `scale(${scale.toFixed(4)})`;
+        scaleBox.style.width = scaledWidth + 'px';
+        scaleBox.style.height = scaledHeight + 'px';
+        viewport.style.height = (scaledHeight + 32) + 'px';
     }
     document.addEventListener('DOMContentLoaded', fitShowPreview);
     window.addEventListener('resize', fitShowPreview);

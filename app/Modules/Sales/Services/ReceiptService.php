@@ -386,7 +386,7 @@ class ReceiptService
                     max-width: 100%;
                     min-height: {$paperMinHeightCss};
                     margin: 0 auto;
-                    padding: 10mm 12mm;
+                    padding: 18px 28px 22px 28px;
                     background: #ffffff;
                     box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
                     box-sizing: border-box;
@@ -398,7 +398,7 @@ class ReceiptService
         $html .= '<meta charset="UTF-8">';
         $html .= '<title>Cash Memo - '.e((string) $salesOrder->order_number).'</title>';
         $html .= "<style>
-            @page { size: {$paperLabel}; margin: 8mm 10mm; }
+            @page { size: {$paperLabel}; margin: 0mm; }
             * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             body.cash-memo-page {
                 font-family: '{$fontFamily}', 'Noto Sans Bengali', 'DejaVu Sans', sans-serif;
@@ -412,7 +412,7 @@ class ReceiptService
             .cash-memo-sheet {
                 width: 100%;
                 margin: 0 auto;
-                padding: 0;
+                padding: 18px 28px 22px 28px;
                 background: #ffffff;
                 position: relative;
                 overflow: hidden;

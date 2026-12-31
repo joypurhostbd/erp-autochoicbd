@@ -313,6 +313,7 @@ class ReceiptTemplatePresetRegistry
 
     /**
      * Render the DomPDF- and browser-safe geometric diamond corner accent as a base64 SVG image.
+     * Uses explicit polygon coordinates (no rotate transform) for identical Chrome and DomPDF output.
      */
     public static function cornerAccentSvg(string $accentColor, string $darkColor, bool $enabled = true): string
     {
@@ -323,19 +324,31 @@ class ReceiptTemplatePresetRegistry
         $accent = ReceiptTemplate::sanitizeHexColor($accentColor, ReceiptTemplate::DEFAULT_ACCENT_COLOR);
         $dark = ReceiptTemplate::sanitizeHexColor($darkColor, ReceiptTemplate::DEFAULT_DARK_COLOR);
 
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="170" height="118" viewBox="0 0 170 118">'
-            .'<rect x="108" y="0" width="66" height="66" transform="rotate(45 141 10)" fill="'.$dark.'"/>'
-            .'<rect x="66" y="0" width="46" height="46" transform="rotate(45 89 12)" fill="'.$accent.'"/>'
-            .'<rect x="52" y="28" width="38" height="38" transform="rotate(45 71 47)" fill="none" stroke="'.$accent.'" stroke-width="1.5"/>'
-            .'<rect x="58" y="34" width="26" height="26" transform="rotate(45 71 47)" fill="'.$accent.'"/>'
-            .'<rect x="102" y="36" width="54" height="54" transform="rotate(45 129 63)" fill="none" stroke="'.$accent.'" stroke-width="1.4"/>'
-            .'<rect x="107" y="41" width="44" height="44" transform="rotate(45 129 63)" fill="'.$accent.'" fill-opacity="0.92"/>'
-            .'<rect x="86" y="30" width="13" height="13" transform="rotate(45 92.5 36.5)" fill="#ffffff"/>'
-            .'<rect x="38" y="10" width="16" height="16" transform="rotate(45 46 18)" fill="'.$dark.'" fill-opacity="0.2"/>'
-            .'<polygon points="0,0 18,0 14,12" fill="'.$accent.'" fill-opacity="0.18"/>'
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="196" height="140" viewBox="0 0 196 140">'
+            // Background top-left thin crimson outlined diamond
+            .'<polygon points="72,2 104,34 72,66 40,34" fill="none" stroke="'.$accent.'" stroke-width="1.6"/>'
+            // Top-left solid crimson diamond
+            .'<polygon points="68,0 100,24 72,56 44,28" fill="'.$accent.'" fill-opacity="0.92"/>'
+            // Top-right large dark charcoal diamond flush to corner
+            .'<polygon points="108,0 196,0 196,82 142,30" fill="'.$dark.'"/>'
+            // Small overlapping top-left pale crimson diamond accent
+            .'<polygon points="28,0 50,0 38,16 20,0" fill="'.$accent.'" fill-opacity="0.22"/>'
+            .'<polygon points="12,18 28,34 12,50 0,34" fill="'.$accent.'" fill-opacity="0.18"/>'
+            // Lower-left outlined frame + inner solid crimson diamond
+            .'<polygon points="72,54 102,84 72,114 42,84" fill="none" stroke="'.$accent.'" stroke-width="1.5"/>'
+            .'<polygon points="72,60 96,84 72,108 48,84" fill="'.$accent.'"/>'
+            // Small crisp white gap diamond between clusters
+            .'<polygon points="99,52 110,63 99,74 88,63" fill="#ffffff"/>'
+            // Main large lower-right crimson diamond + double outline
+            .'<polygon points="136,48 186,98 136,138 86,98" fill="none" stroke="'.$accent.'" stroke-width="1.5"/>'
+            .'<polygon points="136,56 178,98 136,134 94,98" fill="'.$accent.'"/>'
+            // Far-right soft charcoal bevel triangle
+            .'<polygon points="196,28 196,104 166,74" fill="'.$dark.'" fill-opacity="0.18"/>'
+            // Subtle white inner notch diamond
+            .'<polygon points="132,38 142,48 132,58 122,48" fill="#ffffff"/>'
             .'</svg>';
 
-        return '<img src="data:image/svg+xml;base64,'.base64_encode($svg).'" width="170" height="118" alt="" style="display:block;">';
+        return '<img src="data:image/svg+xml;base64,'.base64_encode($svg).'" width="196" height="140" alt="" style="display:block;">';
     }
 
     /**
@@ -378,18 +391,18 @@ class ReceiptTemplatePresetRegistry
 
         if ($watermarkSrc !== '') {
             // DomPDF-safe centering without CSS transform: translate()
-            $html .= '<div class="cm-watermark-layer" style="position: absolute; top: 18%; left: 15%; width: 70%; text-align: center; opacity: 0.13; z-index: 0; pointer-events: none;">'
-                .'<img src="'.e($watermarkSrc).'" alt="Watermark" style="max-width: 280px; max-height: 280px; object-fit: contain;">'
+            $html .= '<div class="cm-watermark-layer" style="position: absolute; top: 18%; left: 15%; width: 70%; text-align: center; opacity: 0.14; z-index: 0; pointer-events: none;">'
+                .'<img src="'.e($watermarkSrc).'" alt="Watermark" style="max-width: 340px; max-height: 340px; object-fit: contain; display: inline-block;">'
                 .'</div>';
         }
 
-        $html .= '<table class="cm-items-table" style="position: relative; z-index: 1; width: 100%; border-collapse: collapse; background: transparent; font-size: 12px;">';
+        $html .= '<table class="cm-items-table" style="position: relative; z-index: 1; width: 100%; border-collapse: collapse; background: transparent; font-size: 12.5px;">';
         $html .= '<thead><tr style="background: '.$accent.'; color: #ffffff;">'
-            .'<th style="width: 7%; text-align: center; padding: 7px 5px; font-weight: 700; font-size: 12px; border: none;">No</th>'
-            .'<th style="width: 49%; text-align: center; padding: 7px 8px; font-weight: 700; font-size: 12px; border: none;">Description</th>'
-            .'<th style="width: 11%; text-align: center; padding: 7px 5px; font-weight: 700; font-size: 12px; border: none;">QTY</th>'
-            .'<th style="width: 14%; text-align: center; padding: 7px 6px; font-weight: 700; font-size: 12px; border: none;">Price</th>'
-            .'<th style="width: 19%; text-align: center; padding: 7px 8px; font-weight: 700; font-size: 12px; border: none;">Amount</th>'
+            .'<th style="width: 7%; text-align: center; padding: 8px 5px; font-weight: 700; font-size: 13.5px; border: none;">No</th>'
+            .'<th style="width: 48%; text-align: center; padding: 8px 8px; font-weight: 700; font-size: 13.5px; border: none;">Description</th>'
+            .'<th style="width: 11%; text-align: center; padding: 8px 5px; font-weight: 700; font-size: 13.5px; border: none;">QTY</th>'
+            .'<th style="width: 14%; text-align: center; padding: 8px 6px; font-weight: 700; font-size: 13.5px; border: none;">Price</th>'
+            .'<th style="width: 20%; text-align: center; padding: 8px 8px; font-weight: 700; font-size: 13.5px; border: none;">Amount</th>'
             .'</tr></thead><tbody>';
 
         $cellBorder = 'border-bottom: 1px dotted #4b5563; border-right: 1px dotted #4b5563;';
@@ -397,22 +410,22 @@ class ReceiptTemplatePresetRegistry
 
         foreach ($rows as $row) {
             $html .= '<tr style="background: transparent;">'
-                .'<td style="text-align: center; padding: 6px 5px; height: 24px; vertical-align: top; '.$cellBorder.'">'.$row['no'].'</td>'
-                .'<td style="text-align: left; padding: 6px 8px; height: 24px; vertical-align: top; '.$cellBorder.'">'.$row['description'].'</td>'
-                .'<td style="text-align: center; padding: 6px 5px; height: 24px; vertical-align: top; '.$cellBorder.'">'.$row['qty'].'</td>'
-                .'<td style="text-align: right; padding: 6px 6px; height: 24px; vertical-align: top; '.$cellBorder.'">'.$row['price'].'</td>'
-                .'<td style="text-align: right; padding: 6px 8px; height: 24px; vertical-align: top; font-weight: 600; '.$lastCellBorder.'">'.$row['amount'].'</td>'
+                .'<td style="text-align: center; padding: 6px 5px; height: 30px; vertical-align: middle; '.$cellBorder.'">'.$row['no'].'</td>'
+                .'<td style="text-align: left; padding: 6px 8px; height: 30px; vertical-align: middle; '.$cellBorder.'">'.$row['description'].'</td>'
+                .'<td style="text-align: center; padding: 6px 5px; height: 30px; vertical-align: middle; '.$cellBorder.'">'.$row['qty'].'</td>'
+                .'<td style="text-align: right; padding: 6px 6px; height: 30px; vertical-align: middle; '.$cellBorder.'">'.$row['price'].'</td>'
+                .'<td style="text-align: right; padding: 6px 8px; height: 30px; vertical-align: middle; font-weight: 600; '.$lastCellBorder.'">'.$row['amount'].'</td>'
                 .'</tr>';
         }
 
         $remainingRows = max(0, $boundedMinRows - count($rows));
         for ($i = 0; $i < $remainingRows; $i++) {
             $html .= '<tr style="background: transparent;">'
-                .'<td style="padding: 4px 5px; height: 24px; '.$cellBorder.'">&nbsp;</td>'
-                .'<td style="padding: 4px 8px; height: 24px; '.$cellBorder.'">&nbsp;</td>'
-                .'<td style="padding: 4px 5px; height: 24px; '.$cellBorder.'">&nbsp;</td>'
-                .'<td style="padding: 4px 6px; height: 24px; '.$cellBorder.'">&nbsp;</td>'
-                .'<td style="padding: 4px 8px; height: 24px; '.$lastCellBorder.'">&nbsp;</td>'
+                .'<td style="padding: 4px 5px; height: 30px; '.$cellBorder.'">&nbsp;</td>'
+                .'<td style="padding: 4px 8px; height: 30px; '.$cellBorder.'">&nbsp;</td>'
+                .'<td style="padding: 4px 5px; height: 30px; '.$cellBorder.'">&nbsp;</td>'
+                .'<td style="padding: 4px 6px; height: 30px; '.$cellBorder.'">&nbsp;</td>'
+                .'<td style="padding: 4px 8px; height: 30px; '.$lastCellBorder.'">&nbsp;</td>'
                 .'</tr>';
         }
 
@@ -441,50 +454,53 @@ class ReceiptTemplatePresetRegistry
         $hasAdjustments = $lineItemDiscount > 0 || $orderDiscount > 0 || $couponDiscount > 0 || $tax > 0 || abs($roundOff) > 0.0001;
         $safeCurrency = e($currency);
 
-        $html = '<table class="cm-totals-table" style="width: 100%; border-collapse: collapse; margin-top: 2px; font-size: 12px; page-break-inside: avoid;">';
+        $html = '<table class="cm-totals-table" style="width: 100%; border-collapse: collapse; margin-top: 0; font-size: 12.5px; page-break-inside: avoid;">';
 
         if ($hasAdjustments) {
             $html .= '<tr>'
-                .'<td style="width: 81%; text-align: right; padding: 4px 10px 4px 0; color: #4b5563;">Subtotal :</td>'
-                .'<td style="width: 19%; text-align: right; padding: 4px 8px; border-left: 1px dotted #4b5563; border-bottom: 1px dotted #4b5563;">'.number_format($subtotal, 2).'</td>'
+                .'<td style="width: 80%; text-align: right; padding: 4px 10px 4px 0; color: #4b5563;">Subtotal :</td>'
+                .'<td style="width: 20%; text-align: right; padding: 4px 8px; border-left: 1px dotted #4b5563; border-bottom: 1px dotted #4b5563;">'.number_format($subtotal, 2).'</td>'
                 .'</tr>';
 
             if ($lineItemDiscount > 0) {
                 $html .= '<tr style="color: #b91c1c;">'
-                    .'<td style="width: 81%; text-align: right; padding: 4px 10px 4px 0;">Item Discount :</td>'
-                    .'<td style="width: 19%; text-align: right; padding: 4px 8px; border-left: 1px dotted #4b5563; border-bottom: 1px dotted #4b5563;">-'.number_format($lineItemDiscount, 2).'</td>'
+                    .'<td style="width: 80%; text-align: right; padding: 4px 10px 4px 0;">Item Discount :</td>'
+                    .'<td style="width: 20%; text-align: right; padding: 4px 8px; border-left: 1px dotted #4b5563; border-bottom: 1px dotted #4b5563;">-'.number_format($lineItemDiscount, 2).'</td>'
                     .'</tr>';
             }
             if ($orderDiscount > 0) {
                 $html .= '<tr style="color: #b91c1c;">'
-                    .'<td style="width: 81%; text-align: right; padding: 4px 10px 4px 0;">Order Discount :</td>'
-                    .'<td style="width: 19%; text-align: right; padding: 4px 8px; border-left: 1px dotted #4b5563; border-bottom: 1px dotted #4b5563;">-'.number_format($orderDiscount, 2).'</td>'
+                    .'<td style="width: 80%; text-align: right; padding: 4px 10px 4px 0;">Order Discount :</td>'
+                    .'<td style="width: 20%; text-align: right; padding: 4px 8px; border-left: 1px dotted #4b5563; border-bottom: 1px dotted #4b5563;">-'.number_format($orderDiscount, 2).'</td>'
                     .'</tr>';
             }
             if ($couponDiscount > 0) {
                 $codeSuffix = $couponCode !== '' ? ' ('.e($couponCode).')' : '';
                 $html .= '<tr style="color: #b91c1c;">'
-                    .'<td style="width: 81%; text-align: right; padding: 4px 10px 4px 0;">Coupon'.$codeSuffix.' :</td>'
-                    .'<td style="width: 19%; text-align: right; padding: 4px 8px; border-left: 1px dotted #4b5563; border-bottom: 1px dotted #4b5563;">-'.number_format($couponDiscount, 2).'</td>'
+                    .'<td style="width: 80%; text-align: right; padding: 4px 10px 4px 0;">Coupon'.$codeSuffix.' :</td>'
+                    .'<td style="width: 20%; text-align: right; padding: 4px 8px; border-left: 1px dotted #4b5563; border-bottom: 1px dotted #4b5563;">-'.number_format($couponDiscount, 2).'</td>'
                     .'</tr>';
             }
             if ($tax > 0) {
                 $html .= '<tr>'
-                    .'<td style="width: 81%; text-align: right; padding: 4px 10px 4px 0; color: #4b5563;">Tax / VAT :</td>'
-                    .'<td style="width: 19%; text-align: right; padding: 4px 8px; border-left: 1px dotted #4b5563; border-bottom: 1px dotted #4b5563;">'.number_format($tax, 2).'</td>'
+                    .'<td style="width: 80%; text-align: right; padding: 4px 10px 4px 0; color: #4b5563;">Tax / VAT :</td>'
+                    .'<td style="width: 20%; text-align: right; padding: 4px 8px; border-left: 1px dotted #4b5563; border-bottom: 1px dotted #4b5563;">'.number_format($tax, 2).'</td>'
                     .'</tr>';
             }
             if (abs($roundOff) > 0.0001) {
                 $html .= '<tr>'
-                    .'<td style="width: 81%; text-align: right; padding: 4px 10px 4px 0; color: #4b5563;">Round Off :</td>'
-                    .'<td style="width: 19%; text-align: right; padding: 4px 8px; border-left: 1px dotted #4b5563; border-bottom: 1px dotted #4b5563;">'.number_format($roundOff, 2).'</td>'
+                    .'<td style="width: 80%; text-align: right; padding: 4px 10px 4px 0; color: #4b5563;">Round Off :</td>'
+                    .'<td style="width: 20%; text-align: right; padding: 4px 8px; border-left: 1px dotted #4b5563; border-bottom: 1px dotted #4b5563;">'.number_format($roundOff, 2).'</td>'
                     .'</tr>';
             }
         }
 
         $html .= '<tr>'
-            .'<td style="width: 81%; text-align: right; padding: 7px 10px 7px 0; font-weight: 800; font-size: 13px; color: #111827; letter-spacing: 0.4px;">TOTAL =</td>'
-            .'<td style="width: 19%; text-align: right; padding: 7px 8px; font-weight: 800; font-size: 13px; color: #111827; border-left: 1px dotted #4b5563; border-bottom: 1px dotted #4b5563;">'.number_format($payableTotal, 2).' '.$safeCurrency.'</td>'
+            .'<td style="width: 62%; text-align: left; vertical-align: middle; padding: 8px 8px 8px 0; font-size: 10.5px; color: #4b5563; border: none;">'
+            .'<strong>In Words:</strong> '.e($inWords)
+            .'</td>'
+            .'<td style="width: 18%; text-align: right; vertical-align: middle; padding: 8px 10px 8px 0; font-weight: 800; font-size: 14px; color: #111827; letter-spacing: 0.4px; border: none;">TOTAL =</td>'
+            .'<td style="width: 20%; text-align: right; vertical-align: middle; padding: 8px 8px; font-weight: 800; font-size: 13.5px; color: #111827; border-left: 1px dotted #4b5563; border-bottom: 1px dotted #4b5563;">'.number_format($payableTotal, 2).' '.$safeCurrency.'</td>'
             .'</tr>';
 
         $html .= '</table>';
@@ -497,14 +513,11 @@ class ReceiptTemplatePresetRegistry
             $paymentParts[] = '<span style="color: #b91c1c; font-weight: 700;">Due: '.number_format($due, 2).' '.$safeCurrency.'</span>';
         }
 
-        $html .= '<table class="cm-meta-summary" style="width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 10.5px; color: #374151;"><tr>'
-            .'<td style="width: 62%; text-align: left; vertical-align: top; padding: 2px 8px 2px 0; border: none;">'
-            .'<strong>In Words:</strong> '.e($inWords)
-            .'</td>'
-            .'<td style="width: 38%; text-align: right; vertical-align: top; padding: 2px 0 2px 8px; border: none;">'
-            .implode(' &nbsp;|&nbsp; ', $paymentParts)
-            .'</td>'
-            .'</tr></table>';
+        if (! empty($paymentParts)) {
+            $html .= '<div class="cm-meta-summary" style="width: 100%; text-align: right; margin-top: 6px; font-size: 11px; color: #374151;">'
+                .implode(' &nbsp;|&nbsp; ', $paymentParts)
+                .'</div>';
+        }
 
         return $html;
     }
@@ -643,27 +656,27 @@ HTML,
         $facebookIcon = self::contactIconSvg('facebook');
 
         $header = <<<'HTML'
-<div class="cm-header-wrap" style="position: relative; width: 100%; padding-top: 14px;">
-    <div class="cm-corner-accent" style="position: absolute; top: -10px; right: -12px; z-index: 1; pointer-events: none;">
+<div class="cm-header-wrap" style="position: relative; width: 100%; padding-top: 16px; min-height: 112px;">
+    <div class="cm-corner-accent" style="position: absolute; top: -18px; right: -28px; z-index: 1; pointer-events: none;">
         {{corner_accent}}
     </div>
-    <table class="cm-brand-table" style="position: relative; z-index: 2; width: 82%; border-collapse: collapse; margin-bottom: 10px;">
+    <table class="cm-brand-table" style="position: relative; z-index: 2; width: 78%; border-collapse: collapse; margin-bottom: 12px;">
         <tr>
-            <td style="width: 112px; vertical-align: middle; text-align: center; padding: 0 12px 0 4px; border: none;">
+            <td style="width: 118px; vertical-align: middle; text-align: center; padding: 0 14px 0 2px; border: none;">
                 {{store_logo}}
             </td>
-            <td style="vertical-align: middle; text-align: left; padding: 4px 0 4px 14px; border: none; border-left: 1.5px solid #4b5563;">
-                <div class="cm-store-name" style="color: {{accent_color}}; font-size: 32px; font-weight: 900; line-height: 1.05; letter-spacing: 0.4px; text-transform: uppercase;">{{store_name}}</div>
-                <div class="cm-store-brand" style="color: #374151; font-size: 10.5px; font-weight: 600; letter-spacing: 3.4px; text-transform: uppercase; margin-top: 5px;">{{store_brand}}</div>
+            <td style="vertical-align: middle; text-align: left; padding: 4px 0 4px 16px; border: none; border-left: 1.5px solid #4b5563;">
+                <div class="cm-store-name" style="color: {{accent_color}}; font-family: 'Impact', 'Arial Narrow', 'Haettenschweiler', 'Roboto Condensed', sans-serif; font-size: 38px; font-weight: 900; line-height: 1.0; letter-spacing: 0.8px; text-transform: uppercase;">{{store_name}}</div>
+                <div class="cm-store-brand" style="color: #374151; font-size: 11px; font-weight: 600; letter-spacing: 3.6px; text-transform: uppercase; margin-top: 6px;">{{store_brand}}</div>
             </td>
         </tr>
     </table>
-    <div class="cm-header-rule" style="position: relative; z-index: 2; border-bottom: 1.5px solid {{accent_color}}; width: 86%; margin-bottom: 12px;"></div>
+    <div class="cm-header-rule" style="position: relative; z-index: 2; border-bottom: 1.5px solid {{accent_color}}; width: 80%; margin-bottom: 14px;"></div>
 </div>
 HTML;
 
         $body = <<<'HTML'
-<table class="cm-meta-table" style="width: 100%; border-collapse: collapse; font-size: 12.5px; color: #1f2937; margin-bottom: 10px;">
+<table class="cm-meta-table" style="width: 100%; border-collapse: collapse; font-size: 13.5px; color: #1f2937; margin-bottom: 12px;">
     <tr>
         <td style="width: 56%; padding: 4px 12px 4px 2px; border: none; vertical-align: bottom;">
             <span style="font-weight: 600;">Date:</span>
@@ -671,15 +684,15 @@ HTML;
         </td>
         <td style="width: 44%; padding: 4px 2px 4px 12px; border: none; vertical-align: bottom;">
             <span style="font-weight: 600;">SL: No:</span>
-            <span style="margin-left: 8px; font-family: 'Courier New', monospace; font-size: 16px; font-weight: 800; letter-spacing: 1px; color: #111827;">{{order_number}}</span>
+            <span style="margin-left: 10px; font-family: 'Courier New', monospace; font-size: 19px; font-weight: 800; letter-spacing: 1px; color: #111827;">{{order_number}}</span>
         </td>
     </tr>
     <tr>
-        <td style="width: 56%; padding: 5px 12px 4px 2px; border: none; vertical-align: bottom;">
+        <td style="width: 56%; padding: 6px 12px 4px 2px; border: none; vertical-align: bottom;">
             <span style="font-weight: 600;">Name:</span>
             <span style="margin-left: 6px; color: #111827;">{{customer_name}}</span>
         </td>
-        <td style="width: 44%; padding: 5px 2px 4px 12px; border: none; vertical-align: bottom;">
+        <td style="width: 44%; padding: 6px 2px 4px 12px; border: none; vertical-align: bottom;">
             <span style="font-weight: 600;">Address:</span>
             <span style="margin-left: 6px; color: #111827;">{{customer_address}}</span>
         </td>
@@ -692,8 +705,8 @@ HTML;
 HTML;
 
         $footer = <<<HTML
-<div class="cm-footer-wrap" style="width: 100%; margin-top: 34px; page-break-inside: avoid;">
-    <table class="cm-signature-table" style="width: 100%; border-collapse: collapse; font-size: 12px; color: #1f2937;">
+<div class="cm-footer-wrap" style="width: 100%; margin-top: 52px; page-break-inside: avoid;">
+    <table class="cm-signature-table" style="width: 100%; border-collapse: collapse; font-size: 13px; color: #1f2937;">
         <tr>
             <td style="width: 34%; border: none; border-top: 1px solid #374151; padding: 6px 8px 0 8px; text-align: center; font-weight: 500;">
                 {{signature_left_label}}
@@ -705,31 +718,31 @@ HTML;
         </tr>
     </table>
 
-    <table class="cm-contact-table" style="width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 10.5px; color: #1f2937;">
+    <table class="cm-contact-table" style="width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 11px; color: #1f2937;">
         <tr>
-            <td style="width: 35%; vertical-align: top; padding: 2px 10px 2px 2px; border: none; border-right: 1px solid #6b7280; line-height: 1.75;">
+            <td style="width: 34%; vertical-align: top; padding: 2px 10px 2px 2px; border: none; border-right: 1px solid #6b7280; line-height: 1.85; white-space: nowrap;">
                 <div>{$locationIcon} <span style="margin-left: 4px;">{{store_address}}</span></div>
                 <div>{$phoneIcon} <span style="margin-left: 4px;">{{store_phone}}</span></div>
             </td>
-            <td style="width: 32%; vertical-align: top; padding: 2px 10px; border: none; border-right: 1px solid #6b7280; line-height: 1.75;">
+            <td style="width: 32%; vertical-align: top; padding: 2px 10px; border: none; border-right: 1px solid #6b7280; line-height: 1.85; white-space: nowrap;">
                 <div>{$whatsappIcon} <span style="margin-left: 4px;">{{store_whatsapp}}</span></div>
                 <div>{$emailIcon} <span style="margin-left: 4px;">{{store_email}}</span></div>
             </td>
-            <td style="width: 33%; vertical-align: top; padding: 2px 2px 2px 10px; border: none; line-height: 1.75;">
+            <td style="width: 34%; vertical-align: top; padding: 2px 2px 2px 10px; border: none; line-height: 1.85; white-space: nowrap;">
                 <div>{$websiteIcon} <span style="margin-left: 4px;">{{store_website}}</span></div>
                 <div>{$facebookIcon} <span style="margin-left: 4px;">{{store_facebook}}</span></div>
             </td>
         </tr>
     </table>
 
-    <div class="cm-footer-tagline" style="margin-top: 12px; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: #1f2937;">
+    <div class="cm-footer-tagline" style="margin-top: 14px; text-align: center; font-size: 10.5px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: #1f2937;">
         {{store_footer_tagline}}
     </div>
 
-    <table class="cm-bottom-bar" style="width: 100%; border-collapse: collapse; margin-top: 8px;">
+    <table class="cm-bottom-bar" style="width: 100%; border-collapse: collapse; margin-top: 10px;">
         <tr>
-            <td style="width: 32%; height: 10px; background: {{accent_color}}; border: none; padding: 0;">&nbsp;</td>
-            <td style="width: 68%; height: 10px; background: {{dark_color}}; border: none; padding: 0;">&nbsp;</td>
+            <td style="width: 30%; height: 12px; background: {{accent_color}}; border: none; padding: 0;">&nbsp;</td>
+            <td style="width: 70%; height: 12px; background: {{dark_color}}; border: none; padding: 0;">&nbsp;</td>
         </tr>
     </table>
 </div>

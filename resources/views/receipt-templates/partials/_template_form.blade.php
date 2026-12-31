@@ -304,8 +304,10 @@
                     <span id="previewWidthBadge" class="bg-gray-100 px-2 py-0.5 rounded font-mono text-xs font-semibold text-gray-700">{{ $currentWidth }}mm</span>
                 </div>
 
-                <div id="previewViewport" class="mt-4 bg-slate-100 p-3 rounded-xl flex justify-center overflow-hidden" style="height: 620px;">
-                    <iframe id="previewSandboxFrame" sandbox="" title="Receipt template live preview" class="bg-white shadow-md border border-gray-200 origin-top" style="width: 100%; height: 100%; border: 1px solid #e5e7eb;"></iframe>
+                <div id="previewViewport" class="mt-4 bg-slate-100 p-3 rounded-xl flex justify-center items-start overflow-hidden" style="min-height: 460px;">
+                    <div id="previewScaleBox" class="relative overflow-hidden bg-white shadow-md border border-gray-200 flex-shrink-0" style="width: 320px; height: 520px;">
+                        <iframe id="previewSandboxFrame" sandbox="" title="Receipt template live preview" style="position: absolute; top: 0; left: 0; width: 320px; height: 520px; border: 0; transform-origin: top left;"></iframe>
+                    </div>
                 </div>
                 <div class="mt-3 text-center">
                     <p class="text-xs text-gray-400">Sandboxed preview using your live store profile from <a href="{{ route('settings.index') }}#store-profile" class="text-orange-600 hover:underline">Settings</a>.</p>
@@ -461,7 +463,7 @@
         try {
             let decoded = atob(match[1]);
             decoded = decoded.split(defaultAccentColor).join(accent).split(defaultDarkColor).join(dark);
-            return `<img src="data:image/svg+xml;base64,${btoa(decoded)}" width="170" height="118" alt="" style="display:block;">`;
+            return `<img src="data:image/svg+xml;base64,${btoa(decoded)}" width="196" height="140" alt="" style="display:block;">`;
         } catch (e) {
             return cornerAccentSeed;
         }
@@ -491,11 +493,11 @@
             for (let i = 0; i < targetPad; i++) {
                 const tr = document.createElement('tr');
                 tr.setAttribute('data-pad-row', '1');
-                tr.innerHTML = `<td style="padding:4px 5px;height:24px;${cellBorder}">&nbsp;</td>`
-                    + `<td style="padding:4px 8px;height:24px;${cellBorder}">&nbsp;</td>`
-                    + `<td style="padding:4px 5px;height:24px;${cellBorder}">&nbsp;</td>`
-                    + `<td style="padding:4px 6px;height:24px;${cellBorder}">&nbsp;</td>`
-                    + `<td style="padding:4px 8px;height:24px;${lastCellBorder}">&nbsp;</td>`;
+                tr.innerHTML = `<td style="padding:4px 5px;height:30px;${cellBorder}">&nbsp;</td>`
+                    + `<td style="padding:4px 8px;height:30px;${cellBorder}">&nbsp;</td>`
+                    + `<td style="padding:4px 5px;height:30px;${cellBorder}">&nbsp;</td>`
+                    + `<td style="padding:4px 6px;height:30px;${cellBorder}">&nbsp;</td>`
+                    + `<td style="padding:4px 8px;height:30px;${lastCellBorder}">&nbsp;</td>`;
                 tbody.appendChild(tr);
             }
             if (existingPadRows.length === 0 && targetPad === 0) {
@@ -577,7 +579,7 @@
         const headerHtml = renderTemplateString(document.getElementById('header_template')?.value || '', data);
         const bodyHtml = renderTemplateString(document.getElementById('body_template')?.value || '', data);
         const footerHtml = renderTemplateString(document.getElementById('footer_template')?.value || '', data);
-        const sheetPadding = isFullPage ? '28px 34px' : '16px';
+        const sheetPadding = isFullPage ? '18px 28px 22px 28px' : '16px';
 
         // Sandboxed iframe srcdoc prevents any stored/DOM XSS execution inside the admin origin.
         frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
@@ -585,14 +587,21 @@
             html, body { margin: 0; padding: 0; background: #fff; font-family: '${fontFamily}', 'Noto Sans Bengali', sans-serif; font-size: ${fontSize}px; color: #111827; line-height: 1.4; }
             .sheet { width: ${nativeWidth}px; padding: ${sheetPadding}; position: relative; overflow: hidden; margin: 0 auto; }
             table { width: 100%; border-collapse: collapse; }
-        </style></head><body><div class="sheet">${headerHtml}<div style="margin: 8px 0;">${bodyHtml}</div>${footerHtml}</div></body></html>`;
+        </style></head><body><div class="sheet">${headerHtml}<div style="margin: 6px 0;">${bodyHtml}</div>${footerHtml}</div></body></html>`;
 
+        const scaleBox = document.getElementById('previewScaleBox');
         const availableWidth = Math.max(240, viewport.clientWidth - 24);
         const scale = nativeWidth > availableWidth ? (availableWidth / nativeWidth) : 1;
+        const scaledWidth = Math.round(nativeWidth * scale);
+        const scaledHeight = Math.round(nativeHeight * scale);
         frame.style.width = nativeWidth + 'px';
         frame.style.height = nativeHeight + 'px';
-        frame.style.transform = `scale(${scale.toFixed(3)})`;
-        viewport.style.height = Math.max(460, Math.round(nativeHeight * scale) + 28) + 'px';
+        frame.style.transform = `scale(${scale.toFixed(4)})`;
+        if (scaleBox) {
+            scaleBox.style.width = scaledWidth + 'px';
+            scaleBox.style.height = scaledHeight + 'px';
+        }
+        viewport.style.height = (scaledHeight + 24) + 'px';
     }
 
     document.addEventListener('DOMContentLoaded', function() {
