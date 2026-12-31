@@ -164,8 +164,13 @@
                             </div>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between pt-2">
-                        <a href="{{ route('receipt-templates.index') }}" class="text-sm text-orange-600 hover:text-orange-800 font-medium"><i class="fas fa-receipt mr-1"></i> Receipt format &amp; templates</a>
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <div class="flex flex-wrap items-center gap-4">
+                            <a href="{{ route('receipt-templates.index') }}" class="text-sm text-orange-600 hover:text-orange-800 font-medium"><i class="fas fa-receipt mr-1"></i> Receipt format &amp; templates</a>
+                            @if(config('tenancy.standalone_mode', false) && config('git_deploy.enabled', false))
+                                <a href="{{ route('settings.git-deploy.index') }}" class="text-sm text-indigo-600 hover:text-indigo-800 font-medium"><i class="fas fa-code-branch mr-1"></i> Live Git Deployment &amp; Updates</a>
+                            @endif
+                        </div>
                         <button type="submit" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium text-white bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700">Save store settings</button>
                     </div>
                 </form>
