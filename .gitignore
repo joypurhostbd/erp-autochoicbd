@@ -40,3 +40,31 @@ Desktop.ini
 # Server & Repository Metadata
 /.github/
 .htaccess
+.env.*
+!.env.example
+.htaccess-old
+.ftp-deploy-sync-state.json
+
+# Sensitive Dumps, Backups & Private Keys
+*.sql
+*.sql.gz
+*.bak
+*.pem
+*.key
+id_ed25519
+id_rsa
+
+# Runtime Storage & Caches
+/storage/app/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/testing/*
+/storage/framework/views/*
+/storage/logs/*
+/storage/debugbar/
+
+# Local Scratch & Test DB Artifacts
+/scratch/
+/scratch_align.php
+/database/tenant*
+/PurchaseModelsPurchaseOrderReceiveRun*

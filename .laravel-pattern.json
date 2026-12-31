@@ -1,0 +1,7 @@
+{
+  "architecture": {
+    "rules": {
+      "cross_module_internal_dependency": "WARNING"
+    }
+  }
+}
